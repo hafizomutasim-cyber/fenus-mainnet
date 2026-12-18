@@ -9,24 +9,31 @@
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
 <script>try{Pi.init({version:"2.0"})}catch(e){}</script>
 <style>
-:root{--bg:#EEF3F1;--ink:#10231F;--mut:#5B6F69;--card:#fff;--line:#D3DFDA;--acc:#0F766E;--acc2:#B45309;--bad:#B42318}
-@media(prefers-color-scheme:dark){:root{--bg:#0C1815;--ink:#E7F0ED;--mut:#93A9A2;--card:#12241F;--line:#25403A;--acc:#2DD4BF;--acc2:#F59E0B;--bad:#F87171}}
+:root{--bg:#EEF3F1;--ink:#10231F;--mut:#5B6F69;--card:#fff;--line:#D3DFDA;--acc:#0F766E;--acc2:#B45309;--bad:#B42318;--ok:#15803D}
+@media(prefers-color-scheme:dark){:root{--bg:#0C1815;--ink:#E7F0ED;--mut:#93A9A2;--card:#12241F;--line:#25403A;--acc:#2DD4BF;--acc2:#F59E0B;--bad:#F87171;--ok:#4ADE80}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,system-ui,sans-serif;line-height:1.7}
 .wrap{max-width:640px;margin:0 auto;padding:20px 16px 48px}
-h1{font-size:26px;font-weight:800;margin:8px 0 2px}
-.sub{color:var(--mut);margin:0 0 18px}
-.tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:16px}
-.tabs button{flex:1;border:0;background:none;color:var(--mut);font:inherit;font-weight:500;padding:9px 4px;border-radius:9px;cursor:pointer}
-.tabs button[aria-selected=true]{background:var(--acc);color:#fff}
+.brand{display:flex;align-items:center;gap:10px;margin:6px 0 4px}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--acc);display:grid;place-items:center}
+h1{font-size:26px;font-weight:800;margin:0}
+.sub{color:var(--mut);margin:0 0 16px}
+.seg{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:14px}
+.seg button{flex:1;border:0;background:none;color:var(--mut);font:inherit;font-weight:500;padding:9px 4px;border-radius:9px;cursor:pointer}
+.seg button[aria-selected=true]{background:var(--acc);color:#fff}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 section{display:none}section.on{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
 label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;padding:6px 14px;border-radius:99px;cursor:pointer}
+.chips button:hover{border-color:var(--acc);color:var(--acc)}
 .big{font-size:40px;font-weight:800;line-height:1.1;margin:0}
 .big.neg{color:var(--bad)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.grade{padding:4px 14px;border-radius:99px;font-weight:800;font-size:14px;color:#fff;background:var(--mut);white-space:nowrap}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .kpi{border-top:2px solid var(--acc);padding-top:6px}
 .kpi b{display:block;font-size:20px}.kpi span{font-size:13px;color:var(--mut)}
@@ -38,14 +45,22 @@ th{color:var(--mut);font-weight:500}
 pre{white-space:pre-wrap;font:inherit;margin:0}
 input[type=range]{padding:0;accent-color:var(--acc)}
 .note{font-size:13px;color:var(--mut)}
+svg text{font-family:Tajawal,system-ui,sans-serif;fill:var(--ink)}
+.big-only{display:none}.large .big-only{display:block}
+.foot{text-align:center;margin-top:24px}
 </style>
 </head>
 <body>
-<div class="wrap">
-<h1>بصيرة الأعمال</h1>
-<p class="sub">قيّم فكرة مشروعك بالأرقام قبل أن تستثمر فيها.</p>
+<div class="wrap" id="app">
+<div class="brand"><div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div><h1>بصيرة الأعمال</h1></div>
+<p class="sub">قيّم مشروعك بالأرقام قبل أن تستثمر، سواء كان صغيراً أو شركة كبيرة.</p>
 
-<div class="tabs" role="tablist">
+<div class="seg" id="mode">
+<button aria-selected="true" data-m="small">مشروع صغير</button>
+<button aria-selected="false" data-m="large">شركة كبيرة</button>
+</div>
+
+<div class="seg" id="tabs" role="tablist">
 <button role="tab" aria-selected="true" data-t="a">دراسة الجدوى</button>
 <button role="tab" aria-selected="false" data-t="b">القوة والضعف</button>
 <button role="tab" aria-selected="false" data-t="c">ماذا لو</button>
@@ -53,25 +68,39 @@ input[type=range]{padding:0;accent-color:var(--acc)}
 
 <section id="a" class="on">
 <div class="card">
-<p class="note" style="margin:0">الربح الشهري المتوقع</p>
-<p class="big" id="profit">0</p>
+<div class="top"><div><p class="note" style="margin:0">صافي الربح الشهري المتوقع</p><p class="big" id="profit">0</p></div><span class="grade" id="grade">-</span></div>
 <div class="kpis">
-<div class="kpi"><b id="be">-</b><span>نقطة التعادل (وحدة/شهر)</span></div>
+<div class="kpi"><b id="be">-</b><span>نقطة التعادل (وحدة/شهر للفرع)</span></div>
 <div class="kpi"><b id="roi">-</b><span>العائد السنوي على رأس المال</span></div>
 <div class="kpi"><b id="pb">-</b><span>مدة استرداد رأس المال</span></div>
 <div class="kpi"><b id="mg">-</b><span>ربح الوحدة الواحدة</span></div>
 </div></div>
+
 <div class="card">
-<label for="cap">رأس المال المستثمر</label><input id="cap" type="number" inputmode="decimal" value="100000">
-<label for="fix">التكاليف الثابتة شهرياً (إيجار، رواتب...)</label><input id="fix" type="number" inputmode="decimal" value="8000">
+<p class="note" style="margin:0 0 8px">ابدأ بقطاع جاهز (أرقام تقريبية تعدّلها كما تشاء):</p>
+<div class="chips" id="chips"></div>
+</div>
+
+<div class="card">
+<label for="cap">رأس المال المستثمر</label><input id="cap" type="number" inputmode="decimal">
+<label for="fix">التكاليف الثابتة شهرياً للفرع (إيجار، خدمات...)</label><input id="fix" type="number" inputmode="decimal">
 <div class="row">
-<div><label for="prc">سعر بيع الوحدة</label><input id="prc" type="number" inputmode="decimal" value="50"></div>
-<div><label for="vc">تكلفة الوحدة</label><input id="vc" type="number" inputmode="decimal" value="30"></div>
+<div><label for="prc">سعر بيع الوحدة</label><input id="prc" type="number" inputmode="decimal"></div>
+<div><label for="vc">تكلفة الوحدة</label><input id="vc" type="number" inputmode="decimal"></div>
 </div>
-<label for="un">المبيعات المتوقعة شهرياً (وحدة)</label><input id="un" type="number" inputmode="decimal" value="700">
+<label for="un">المبيعات المتوقعة شهرياً للفرع (وحدة)</label><input id="un" type="number" inputmode="decimal">
+<div class="big-only">
+<div class="row">
+<div><label for="br">عدد الفروع</label><input id="br" type="number" inputmode="decimal" value="3"></div>
+<div><label for="tx">الضريبة %</label><input id="tx" type="number" inputmode="decimal" value="10"></div>
 </div>
+<label for="pay">الرواتب والإدارة المركزية شهرياً</label><input id="pay" type="number" inputmode="decimal" value="40000">
+</div>
+</div>
+
 <div class="card">
-<table><thead><tr><th>السيناريو</th><th>المبيعات</th><th>الربح الشهري</th></tr></thead><tbody id="sc"></tbody></table>
+<svg id="chart" viewBox="0 0 320 170" width="100%" role="img" aria-label="رسم بياني للأرباح في السيناريوهات الثلاثة"></svg>
+<table><thead><tr><th>السيناريو</th><th>المبيعات للفرع</th><th>صافي الربح</th></tr></thead><tbody id="sc"></tbody></table>
 <p class="note" style="margin:10px 0 0">المتحفظ أقل بـ 25% من توقعك، والمتفائل أعلى بـ 25%.</p>
 </div>
 </section>
@@ -92,7 +121,7 @@ input[type=range]{padding:0;accent-color:var(--acc)}
 
 <section id="c">
 <div class="card">
-<p class="note" style="margin:0">الربح الشهري بعد التعديل</p>
+<p class="note" style="margin:0">صافي الربح الشهري بعد التعديل</p>
 <p class="big" id="wp">0</p>
 <p class="note" id="wd" style="margin:4px 0 0"></p>
 </div>
@@ -103,53 +132,62 @@ input[type=range]{padding:0;accent-color:var(--acc)}
 <p class="note" style="margin-bottom:0">الأرقام الأساسية تؤخذ من تبويب دراسة الجدوى.</p>
 </div>
 </section>
+
+<p class="note foot">النتائج تقديرية لدعم القرار، ولا تغني عن استشارة مختص مرخّص.</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
 const n=id=>parseFloat($(id).value)||0;
 const f=x=>Math.round(x).toLocaleString('en-US');
-function calc(price,vc,un,fix){const m=price-vc;return{m,profit:un*m-fix}}
+const SECT={'مطعم':[150000,15000,80,35,900],'متجر':[100000,8000,50,30,700],'مصنع صغير':[400000,30000,120,70,1200],'خدمات':[30000,4000,200,60,60]};
+let large=false,sector='';
+function P(){return{cap:n('cap'),fix:n('fix'),p:n('prc'),vc:n('vc'),u:n('un'),b:large?Math.max(1,n('br')):1,pay:large?n('pay'):0,tax:large?n('tx'):0}}
+function net(g,u,p,vc){const pre=g.b*(u*(p-vc)-g.fix)-g.pay;return pre>0?pre*(1-g.tax/100):pre}
+function metrics(){const g=P(),m=g.p-g.vc,pr=net(g,g.u,g.p,g.vc);
+return{g,m,pr,be:m>0?Math.ceil((g.fix+g.pay/g.b)/m):null,roi:g.cap>0?pr*12/g.cap*100:null,pb:(pr>0&&g.cap>0)?g.cap/pr:null}}
+function grade(x){if(x.pr<=0)return['خاسر','var(--bad)'];if(x.pb<=12)return['ممتاز','var(--ok)'];if(x.pb<=30)return['جيد','var(--acc)'];return['ضعيف','var(--acc2)']}
+function chart(v){const lab=['متحفظ','واقعي','متفائل'],mx=Math.max(0,...v),mn=Math.min(0,...v),sc=100/((mx-mn)||1),z=20+mx*sc;
+$('chart').innerHTML=v.map((q,i)=>{const h=Math.abs(q)*sc,y=q>=0?z-h:z,x=30+i*100;
+return `<rect x="${x}" y="${y}" width="60" height="${Math.max(h,1)}" rx="6" fill="${q<0?'var(--bad)':'var(--acc)'}"/><text x="${x+30}" y="${q>=0?y-6:y+h+14}" text-anchor="middle" font-size="12" font-weight="800">${f(q)}</text><text x="${x+30}" y="162" text-anchor="middle" font-size="13">${lab[i]}</text>`}).join('')+`<line x1="10" x2="310" y1="${z}" y2="${z}" stroke="var(--line)"/>`}
 function render(){
-const cap=n('cap'),fix=n('fix'),p=n('prc'),vc=n('vc'),u=n('un');
-const r=calc(p,vc,u,fix);
-$('profit').textContent=f(r.profit);$('profit').className='big'+(r.profit<0?' neg':'');
-$('mg').textContent=f(r.m);
-$('be').textContent=r.m>0?f(Math.ceil(fix/r.m)):'غير ممكن';
-$('roi').textContent=cap>0?(r.profit*12/cap*100).toFixed(1)+'%':'-';
-$('pb').textContent=(r.profit>0&&cap>0)?(cap/r.profit).toFixed(1)+' شهر':'لا يُسترد';
-$('sc').innerHTML=[['متحفظ',.75],['واقعي',1],['متفائل',1.25]].map(([a,k])=>{
-const q=calc(p,vc,u*k,fix).profit;
-return `<tr><td>${a}</td><td>${f(u*k)}</td><td style="color:${q<0?'var(--bad)':'inherit'}">${f(q)}</td></tr>`}).join('');
-whatif();
+const x=metrics(),g=x.g;
+$('profit').textContent=f(x.pr);$('profit').className='big'+(x.pr<0?' neg':'');
+const gr=grade(x);$('grade').textContent=gr[0];$('grade').style.background=gr[1];
+$('mg').textContent=f(x.m);
+$('be').textContent=x.be?f(x.be):'غير ممكن';
+$('roi').textContent=x.roi===null?'-':x.roi.toFixed(1)+'%';
+$('pb').textContent=x.pb?x.pb.toFixed(1)+' شهر':'لا يُسترد';
+const v=[.75,1,1.25].map(k=>net(g,g.u*k,g.p,g.vc));
+$('sc').innerHTML=['متحفظ','واقعي','متفائل'].map((a,i)=>`<tr><td>${a}</td><td>${f(g.u*[.75,1,1.25][i])}</td><td style="color:${v[i]<0?'var(--bad)':'inherit'}">${f(v[i])}</td></tr>`).join('');
+chart(v);whatif();
 }
 function whatif(){
-const dp=+$('dp').value,du=+$('du').value,dc=+$('dc').value;
+const dp=+$('dp').value,du=+$('du').value,dc=+$('dc').value,g=P();
 $('dpv').textContent=dp+'%';$('duv').textContent=du+'%';$('dcv').textContent=dc+'%';
-const base=calc(n('prc'),n('vc'),n('un'),n('fix')).profit;
-const w=calc(n('prc')*(1+dp/100),n('vc')*(1+dc/100),n('un')*(1+du/100),n('fix')).profit;
+const base=net(g,g.u,g.p,g.vc),w=net(g,g.u*(1+du/100),g.p*(1+dp/100),g.vc*(1+dc/100)),d=w-base;
 $('wp').textContent=f(w);$('wp').className='big'+(w<0?' neg':'');
-const d=w-base;
 $('wd').textContent=d===0?'نفس الربح الأساسي':(d>0?'زيادة ':'نقص ')+f(Math.abs(d))+' عن الوضع الحالي';
 }
+function setSector(k){sector=k;['cap','fix','prc','vc','un'].forEach((id,i)=>$(id).value=SECT[k][i]);render()}
 function report(){
-const cap=n('cap'),fix=n('fix'),p=n('prc'),vc=n('vc'),u=n('un');
-const r=calc(p,vc,u,fix),be=r.m>0?Math.ceil(fix/r.m):null;
-const roi=cap>0?(r.profit*12/cap*100).toFixed(1):'-';
-const pb=(r.profit>0&&cap>0)?(cap/r.profit).toFixed(1)+' شهر':'لا يُسترد بهذه الأرقام';
-const verdict=r.profit<=0?'المشروع بهذه الأرقام لا يحقق ربحاً. راجع السعر أو التكاليف قبل الاستثمار.':
-(pb.startsWith('لا')||parseFloat(pb)>36?'المشروع مربح لكن استرداد رأس المال بطيء. فكّر في تقليل التكاليف أو رفع المبيعات.':'المشروع مجدٍ مالياً بهذه الأرقام، ويُنصح باختباره على نطاق صغير أولاً.');
-const g=id=>$(id).value.trim()||'لم تُذكر';
-return `تقرير تقييم المشروع\n\nأولاً: الأرقام الأساسية\n- رأس المال: ${f(cap)}\n- التكاليف الثابتة الشهرية: ${f(fix)}\n- ربح الوحدة: ${f(r.m)}\n- الربح الشهري المتوقع: ${f(r.profit)}\n- نقطة التعادل: ${be?f(be)+' وحدة شهرياً':'غير ممكنة'}\n- العائد السنوي: ${roi}%\n- مدة الاسترداد: ${pb}\n\nثانياً: السيناريوهات (ربح شهري)\n- متحفظ: ${f(calc(p,vc,u*.75,fix).profit)}\n- واقعي: ${f(r.profit)}\n- متفائل: ${f(calc(p,vc,u*1.25,fix).profit)}\n\nثالثاً: تحليل القوة والضعف\nالقوة: ${g('s')}\nالضعف: ${g('w')}\nالفرص: ${g('o')}\nالتهديدات: ${g('t')}\n\nرابعاً: الخلاصة\n${verdict}`}
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
-document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
-document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));
-});
-['cap','fix','prc','vc','un'].forEach(i=>$(i).oninput=render);
+const x=metrics(),g=x.g,gr=grade(x)[0],gv=id=>$(id).value.trim()||'لم تُذكر';
+const pbt=x.pb?x.pb.toFixed(1)+' شهر':'لا يُسترد بهذه الأرقام';
+const adv=x.pr<=0?'المشروع بهذه الأرقام لا يحقق ربحاً. راجع السعر أو التكاليف قبل الاستثمار.':x.pb>30?'المشروع مربح لكن استرداد رأس المال بطيء. فكّر في تقليل التكاليف أو رفع المبيعات.':'المشروع مجدٍ مالياً بهذه الأرقام، ويُنصح باختباره على نطاق صغير أولاً.';
+const sc=[.75,1,1.25].map(k=>f(net(g,g.u*k,g.p,g.vc)));
+return `تقرير تقييم المشروع\nالنوع: ${large?'شركة كبيرة ('+g.b+' فروع)':'مشروع صغير'}${sector?' | القطاع: '+sector:''}\nتقييم الجدوى: ${gr}\n\nأولاً: الأرقام الأساسية\n- رأس المال: ${f(g.cap)}\n- التكاليف الثابتة للفرع: ${f(g.fix)}\n- ربح الوحدة: ${f(x.m)}\n- صافي الربح الشهري: ${f(x.pr)}\n- نقطة التعادل: ${x.be?f(x.be)+' وحدة شهرياً للفرع':'غير ممكنة'}\n- العائد السنوي: ${x.roi===null?'-':x.roi.toFixed(1)+'%'}\n- مدة الاسترداد: ${pbt}\n\nثانياً: السيناريوهات (صافي الربح الشهري)\n- متحفظ: ${sc[0]}\n- واقعي: ${sc[1]}\n- متفائل: ${sc[2]}\n\nثالثاً: تحليل القوة والضعف\nالقوة: ${gv('s')}\nالضعف: ${gv('w')}\nالفرص: ${gv('o')}\nالتهديدات: ${gv('t')}\n\nرابعاً: الخلاصة\n${adv}\n\nتنبيه: النتائج تقديرية لدعم القرار ولا تغني عن استشارة مختص.`}
+$('chips').innerHTML=Object.keys(SECT).map(k=>`<button data-k="${k}">${k}</button>`).join('');
+$('chips').onclick=e=>{if(e.target.dataset.k)setSector(e.target.dataset.k)};
+$('mode').onclick=e=>{const m=e.target.dataset.m;if(!m)return;large=m==='large';$('app').classList.toggle('large',large);
+[...$('mode').children].forEach(b=>b.setAttribute('aria-selected',b===e.target));render()};
+$('tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;
+[...$('tabs').children].forEach(b=>b.setAttribute('aria-selected',b===e.target));
+document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t))};
+['cap','fix','prc','vc','un','br','tx','pay'].forEach(i=>$(i).oninput=render);
 ['dp','du','dc'].forEach(i=>$(i).oninput=whatif);
 $('gen').onclick=()=>{$('rep').textContent=report();$('repbox').hidden=false;$('repbox').scrollIntoView({behavior:'smooth'})};
 $('cp').onclick=()=>{const t=$('rep').textContent;
 (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{$('cp').textContent='تم النسخ'}).catch(()=>{$('cp').textContent='حدد النص وانسخه يدوياً'})};
-render();
+setSector('متجر');
 </script>
 </body>
 </html>
